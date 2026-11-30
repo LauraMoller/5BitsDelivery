@@ -1,0 +1,4030 @@
+{
+ "uid": "apresentacao",
+ "title": "5Bits Delivery",
+ "tags": [
+  "5bits",
+  "apresentacao"
+ ],
+ "timezone": "browser",
+ "schemaVersion": 39,
+ "version": 16,
+ "refresh": "5s",
+ "time": {
+  "from": "now-15m",
+  "to": "now"
+ },
+ "editable": true,
+ "graphTooltip": 1,
+ "description": "Tela única da apresentação: os números de agora, os gráficos, o caminho de cada pedido, o desenho da arquitetura e uma linha para cada teste de falha.",
+ "panels": [
+  {
+   "id": 1,
+   "type": "text",
+   "title": "",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 3
+   },
+   "options": {
+    "mode": "markdown",
+    "content": "**Os números** mostram o que está acontecendo agora. **Os gráficos** mostram os pedidos por minuto, o que cada cópia do pagamento processou, as mensagens na quarentena (DLQ) e as que esperam para ser enviadas (outbox). **Nas tabelas e no desenho**, clique no número de um pedido: veja por onde ele passou, quanto cada serviço demorou e onde deu errado (vermelho). **No fim da tela**, uma linha para cada teste de falha (F1 a F8): clique no nome do teste que está rodando."
+   },
+   "transparent": true
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Pedidos feitos",
+   "description": "Quantos pedidos chegaram ao sistema (o cliente recebeu o 202 na hora).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 3,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum(delivery_pedidos_transicoes_total{status=\"RECEBIDO\"}) or vector(0)",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "decimals": 0,
+     "noValue": "0",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "blue"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "blue",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "Confirmados",
+   "description": "Pedidos que reservaram a unidade e pagaram com sucesso.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 3,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum(delivery_pedidos_transicoes_total{status=\"CONFIRMADO\"}) or vector(0)",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "decimals": 0,
+     "noValue": "0",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "green"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Sem sucesso",
+   "description": "Acabou o estoque, o pagamento falhou ou demorou demais (o sistema desfez o que tinha feito).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 3,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum(delivery_pedidos_transicoes_total{status=~\"ESGOTADO|CANCELADO|ESTORNADO\"}) or vector(0)",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "decimals": 0,
+     "noValue": "0",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "red"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "Unidades restantes",
+   "description": "Quantos itens ainda estão livres, somando os itens normais e os itens com cupom. Nunca passa do total nem fica negativo, mesmo com todo mundo pedindo ao mesmo tempo.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 3,
+    "w": 6,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum(max by (tipo) (delivery_estoque_unidades{estado=\"disponivel\"})) or vector(0)",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "decimals": 0,
+     "noValue": "0",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "orange"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "orange",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "value",
+    "justifyMode": "center",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "",
+     "values": false
+    }
+   }
+  },
+  {
+   "id": 6,
+   "type": "timeseries",
+   "title": "Pedidos por minuto",
+   "description": "Quantos pedidos entraram a cada minuto. Sobe quando a turma pede pelo QR code.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 7,
+    "w": 6,
+    "h": 7
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "refId": "A",
+     "legendFormat": "pedidos",
+     "expr": "sum(increase(delivery_pedidos_transicoes_total{status=\"RECEBIDO\"}[1m]))"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 3,
+      "fillOpacity": 18,
+      "showPoints": "never",
+      "lineInterpolation": "smooth"
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 7,
+   "type": "timeseries",
+   "title": "Pagamentos por cópia",
+   "description": "Cada linha é uma cópia do serviço de pagamento lendo a mesma fila. Com 2 ou 3 cópias, a carga se divide.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 7,
+    "w": 6,
+    "h": 7
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum by (service_instance_id) (increase(delivery_mensagens_total{service_name=\"pagamento\", resultado=\"processada\"}[1m]))",
+     "legendFormat": "{{service_instance_id}}",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "none"
+      }
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 8,
+   "type": "timeseries",
+   "title": "Quarentena (DLQ)",
+   "description": "Mensagens inválidas que o sistema separou depois de 3 tentativas, para não travar as outras. Uma linha por fila. No teste F4 sobe para 1 e continua em 1 até o próximo F4 ou ./demo.sh limpar.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 7,
+    "w": 6,
+    "h": 7
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "sum by (queue) (rabbitmq_queue_messages_ready{queue=~\".*dlq\"})",
+     "legendFormat": "{{queue}}",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 30,
+      "showPoints": "always",
+      "stacking": {
+       "mode": "none"
+      },
+      "axisSoftMax": 3,
+      "lineInterpolation": "stepAfter",
+      "pointSize": 7
+     },
+     "min": 0,
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true,
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 9,
+   "type": "timeseries",
+   "title": "Esperando envio (outbox)",
+   "description": "Mensagens gravadas no banco que ainda não saíram para o RabbitMQ. Sobe quando o RabbitMQ cai e volta a zero quando ele volta.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 7,
+    "w": 6,
+    "h": 7
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "max by (service_name) (delivery_outbox_pendentes)",
+     "legendFormat": "{{service_name}}",
+     "refId": "A"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "drawStyle": "line",
+      "lineWidth": 2,
+      "fillOpacity": 15,
+      "showPoints": "never",
+      "stacking": {
+       "mode": "none"
+      },
+      "axisSoftMax": 5
+     },
+     "min": 0,
+     "decimals": 0
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom",
+     "showLegend": true
+    },
+    "tooltip": {
+     "mode": "multi",
+     "sort": "desc"
+    }
+   }
+  },
+  {
+   "id": 10,
+   "type": "table",
+   "title": "1. Pedidos recentes: clique no número",
+   "datasource": {
+    "type": "tempo",
+    "uid": "tempo"
+   },
+   "description": "Cada linha é um pedido que terminou, com o resultado dele (sucesso, recusado, esgotado...). Ficam aqui por 1 hora. Clique no número para ver, ao lado e embaixo, o caminho dele.",
+   "gridPos": {
+    "x": 0,
+    "y": 17,
+    "w": 8,
+    "h": 13
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "tempo",
+      "uid": "tempo"
+     },
+     "refId": "A",
+     "queryType": "traceql",
+     "tableType": "spans",
+     "limit": 500,
+     "spss": 5,
+     "query": "{ span.pedido.resultado =~ \".+\" } | select(span.pedido.id, span.pedido.resultado)"
+    }
+   ],
+   "transformations": [
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "Start time"
+       }
+      ]
+     }
+    },
+    {
+     "id": "groupBy",
+     "options": {
+      "fields": {
+       "pedido.id": {
+        "aggregations": [],
+        "operation": "groupby"
+       },
+       "traceIdHidden": {
+        "aggregations": [],
+        "operation": "groupby"
+       },
+       "Start time": {
+        "aggregations": [
+         "max"
+        ],
+        "operation": "aggregate"
+       },
+       "pedido.resultado": {
+        "aggregations": [
+         "lastNotNull"
+        ],
+        "operation": "aggregate"
+       }
+      }
+     }
+    },
+    {
+     "id": "organize",
+     "options": {
+      "renameByName": {
+       "Start time (max)": "Hora",
+       "pedido.resultado (lastNotNull)": "Resultado",
+       "pedido.id": "Pedido nº"
+      },
+      "indexByName": {
+       "Start time (max)": 0,
+       "pedido.id": 1,
+       "pedido.resultado (lastNotNull)": 2
+      }
+     }
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "Hora",
+        "desc": true
+       }
+      ]
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "align": "left",
+      "cellOptions": {
+       "type": "auto"
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "traceIdHidden"
+      },
+      "properties": [
+       {
+        "id": "custom.hidden",
+        "value": true
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Hora"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "time: HH:mm:ss"
+       },
+       {
+        "id": "custom.width",
+        "value": 80
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Pedido nº"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 80
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-text"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "orange"
+        }
+       },
+       {
+        "id": "links",
+        "value": [
+         {
+          "title": "Ver o caminho deste pedido",
+          "url": "/d/apresentacao/apresentacao?orgId=1&var-traceid=${__data.fields.traceIdHidden}&${__url_time_range}&refresh=5s"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Resultado"
+      },
+      "properties": [
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "sucesso": {
+            "text": "✅ Sucesso",
+            "color": "green",
+            "index": 0
+           },
+           "recusado": {
+            "text": "❌ Recusado",
+            "color": "red",
+            "index": 1
+           },
+           "prazo_expirado": {
+            "text": "⏱️ Demorou demais",
+            "color": "orange",
+            "index": 2
+           },
+           "esgotado": {
+            "text": "😕 Esgotado",
+            "color": "yellow",
+            "index": 3
+           },
+           "estornado": {
+            "text": "↩️ Estornado",
+            "color": "purple",
+            "index": 4
+           }
+          }
+         }
+        ]
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-text"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "cellHeight": "md"
+   },
+   "timeFrom": "1h"
+  },
+  {
+   "id": 11,
+   "type": "table",
+   "title": "2. O caminho do pedido escolhido, serviço por serviço",
+   "datasource": {
+    "type": "tempo",
+    "uid": "tempo"
+   },
+   "description": "O mesmo pedido visto por dentro: cada linha é um serviço trabalhando nele e quanto tempo cada um demorou. Na coluna \"Situação\", vermelho é onde deu errado. Na coluna \"Demorou\", vermelho é só lentidão (1,5 s ou mais), não é erro.",
+   "gridPos": {
+    "x": 8,
+    "y": 17,
+    "w": 16,
+    "h": 13
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "tempo",
+      "uid": "tempo"
+     },
+     "refId": "A",
+     "queryType": "traceql",
+     "tableType": "spans",
+     "limit": 50,
+     "spss": 50,
+     "query": "{ trace:id = \"${traceid}\" && (kind = consumer || (kind = server && span.pedido.id > 0) || (resource.service.name = \"gateway-pagamento\" && kind = server)) } | select(span:name, resource.service.name, span:status, span:statusMessage, span.pedido.id)"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "Clique em um pedido ao lado para ver o caminho dele",
+     "custom": {
+      "align": "left",
+      "cellOptions": {
+       "type": "auto"
+      }
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "traceIdHidden"
+      },
+      "properties": [
+       {
+        "id": "custom.hidden",
+        "value": true
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "traceService"
+      },
+      "properties": [
+       {
+        "id": "custom.hidden",
+        "value": true
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "traceName"
+      },
+      "properties": [
+       {
+        "id": "custom.hidden",
+        "value": true
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "spanID"
+      },
+      "properties": [
+       {
+        "id": "custom.hidden",
+        "value": true
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "kind"
+      },
+      "properties": [
+       {
+        "id": "custom.hidden",
+        "value": true
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "pedido.id"
+      },
+      "properties": [
+       {
+        "id": "custom.hidden",
+        "value": true
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "time"
+      },
+      "properties": [
+       {
+        "id": "displayName",
+        "value": "Hora"
+       },
+       {
+        "id": "unit",
+        "value": "time: HH:mm:ss.SSS"
+       },
+       {
+        "id": "custom.width",
+        "value": 110
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "name"
+      },
+      "properties": [
+       {
+        "id": "displayName",
+        "value": "O que aconteceu"
+       },
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "POST /api/pedidos": {
+            "text": "📝 Pedido recebido (API)",
+            "index": 0
+           },
+           "estoque.reservar process": {
+            "text": "📦 Estoque separa a unidade",
+            "index": 1
+           },
+           "estoque.reservado process": {
+            "text": "🧭 Pedidos recebe a reserva",
+            "index": 2
+           },
+           "estoque.esgotado process": {
+            "text": "😕 Pedidos recebe: esgotado",
+            "index": 3
+           },
+           "pagamento.entrada process": {
+            "text": "💳 Pagamento cobra",
+            "index": 4
+           },
+           "POST": {
+            "text": "🏦 Gateway de pagamento (externo)",
+            "index": 5
+           },
+           "pagamento.aprovado process": {
+            "text": "✅ Pedidos confirma o pagamento",
+            "index": 6
+           },
+           "pagamento.recusado process": {
+            "text": "❌ Pedidos recebe: pagamento recusado",
+            "index": 7
+           },
+           "pedido.confirmado process": {
+            "text": "📦 Estoque dá baixa (venda)",
+            "index": 8
+           },
+           "pedido.cancelado process": {
+            "text": "↩️ Estoque devolve a unidade",
+            "index": 9
+           },
+           "pagamento.estornado process": {
+            "text": "↩️ Pedidos registra o estorno",
+            "index": 10
+           },
+           "entregas.entrada process": {
+            "text": "🛵 Entregas recebe o pedido",
+            "index": 11
+           },
+           "entrega.atribuida process": {
+            "text": "🛵 Pedidos marca EM ENTREGA",
+            "index": 12
+           },
+           "entrega.concluida process": {
+            "text": "🏁 Pedidos marca ENTREGUE",
+            "index": 13
+           }
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "service.name"
+      },
+      "properties": [
+       {
+        "id": "displayName",
+        "value": "Quem fez"
+       },
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "pedidos": {
+            "text": "Pedidos (Java)",
+            "index": 0
+           },
+           "estoque": {
+            "text": "Estoque (Java)",
+            "index": 1
+           },
+           "pagamento": {
+            "text": "Pagamento (TypeScript)",
+            "index": 2
+           },
+           "gateway-pagamento": {
+            "text": "Gateway externo (simulado)",
+            "index": 3
+           },
+           "entregas": {
+            "text": "Entregas (TypeScript)",
+            "index": 4
+           },
+           "auth": {
+            "text": "Autenticação (TypeScript)",
+            "index": 5
+           }
+          }
+         }
+        ]
+       },
+       {
+        "id": "custom.width",
+        "value": 190
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "status"
+      },
+      "properties": [
+       {
+        "id": "displayName",
+        "value": "Situação"
+       },
+       {
+        "id": "custom.width",
+        "value": 150
+       },
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "error": {
+            "text": "❌ registrou o erro",
+            "color": "red",
+            "index": 0
+           },
+           "ok": {
+            "text": "✓",
+            "color": "green",
+            "index": 1
+           },
+           "unset": {
+            "text": "✓",
+            "color": "green",
+            "index": 2
+           }
+          }
+         }
+        ]
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-text"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "statusMessage"
+      },
+      "properties": [
+       {
+        "id": "displayName",
+        "value": "O que deu errado"
+       },
+       {
+        "id": "custom.width",
+        "value": 200
+       },
+       {
+        "id": "noValue",
+        "value": " "
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-text"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "red"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "duration"
+      },
+      "properties": [
+       {
+        "id": "displayName",
+        "value": "Demorou"
+       },
+       {
+        "id": "unit",
+        "value": "ns"
+       },
+       {
+        "id": "custom.width",
+        "value": 100
+       },
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-background",
+         "mode": "gradient"
+        }
+       },
+       {
+        "id": "color",
+        "value": {
+         "mode": "continuous-GrYlRd"
+        }
+       },
+       {
+        "id": "min",
+        "value": 0
+       },
+       {
+        "id": "max",
+        "value": 1500000000
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true,
+    "sortBy": [
+     {
+      "displayName": "Hora",
+      "desc": false
+     }
+    ],
+    "cellHeight": "md"
+   },
+   "timeFrom": "24h"
+  },
+  {
+   "id": 12,
+   "type": "stat",
+   "title": "Onde a falha começou (ela nasce neste serviço e volta pelos outros, que ficam em vermelho)",
+   "description": "Quando um pedido dá errado, o erro nasce em um serviço e volta pelo caminho por onde o pedido veio: cada serviço que recebe o erro e reage (cancela, desfaz, avisa) também fica vermelho. Aqui aparece o serviço onde o erro nasceu: o primeiro erro a terminar. Exemplo: o gateway recusa o pagamento (nasce ali), o Pagamento avisa o Pedidos, e o Pedidos cancela o pedido.",
+   "datasource": {
+    "type": "tempo",
+    "uid": "tempo"
+   },
+   "timeFrom": "24h",
+   "gridPos": {
+    "x": 0,
+    "y": 30,
+    "w": 24,
+    "h": 4
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "tempo",
+      "uid": "tempo"
+     },
+     "refId": "A",
+     "queryType": "traceql",
+     "tableType": "spans",
+     "limit": 20,
+     "spss": 100,
+     "query": "{ trace:id = \"${traceid}\" && status = error } | select(resource.service.name)"
+    }
+   ],
+   "transformations": [
+    {
+     "id": "convertFieldType",
+     "options": {
+      "conversions": [
+       {
+        "targetField": "time",
+        "destinationType": "number"
+       }
+      ]
+     }
+    },
+    {
+     "id": "calculateField",
+     "options": {
+      "mode": "binary",
+      "binary": {
+       "left": {
+        "matcher": {
+         "id": "byName",
+         "options": "duration"
+        }
+       },
+       "operator": "/",
+       "right": {
+        "fixed": "1000000"
+       }
+      },
+      "alias": "dur_ms",
+      "replaceFields": false
+     }
+    },
+    {
+     "id": "calculateField",
+     "options": {
+      "mode": "binary",
+      "binary": {
+       "left": {
+        "matcher": {
+         "id": "byName",
+         "options": "time"
+        }
+       },
+       "operator": "+",
+       "right": {
+        "matcher": {
+         "id": "byName",
+         "options": "dur_ms"
+        }
+       }
+      },
+      "alias": "fim",
+      "replaceFields": false
+     }
+    },
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "fim"
+       }
+      ]
+     }
+    },
+    {
+     "id": "limit",
+     "options": {
+      "limitField": 1
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "noValue": "✅ Sem falha neste pedido (ou ainda sem pedido escolhido)",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "gateway-pagamento": {
+         "text": "Gateway de pagamento: recusou a cobrança",
+         "color": "red",
+         "index": 0
+        },
+        "estoque": {
+         "text": "Estoque: não havia mais unidades (esgotado)",
+         "color": "red",
+         "index": 1
+        },
+        "pedidos": {
+         "text": "Pedidos: o prazo do pagamento venceu e o pedido foi cancelado",
+         "color": "red",
+         "index": 2
+        },
+        "pagamento": {
+         "text": "Pagamento: não conseguiu cobrar",
+         "color": "red",
+         "index": 3
+        },
+        "entregas": {
+         "text": "Entregas: a entrega falhou",
+         "color": "red",
+         "index": 4
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "values": false,
+     "calcs": [
+      "lastNotNull"
+     ],
+     "fields": "/^service\\.name$/"
+    },
+    "textMode": "value",
+    "colorMode": "value",
+    "graphMode": "none",
+    "justifyMode": "center",
+    "wideLayout": true,
+    "text": {
+     "valueSize": 30
+    }
+   }
+  },
+  {
+   "id": 13,
+   "type": "canvas",
+   "title": "A arquitetura do pedido escolhido: verde = passou · vermelho = registrou o erro · cinza = não chegou (a legenda completa está embaixo)",
+   "datasource": {
+    "type": "tempo",
+    "uid": "tempo"
+   },
+   "description": "O desenho da arquitetura para o pedido que você escolheu na tabela de cima (não é a soma de todos os pedidos). Cada caixa é um serviço: verde = o pedido passou por ele, vermelho = ele registrou o erro (o erro nasce em um serviço e volta pelo caminho: a faixa de cima diz onde nasceu), cinza = o pedido não chegou até ele. As caixas azuis são quem usa o sistema, pelo celular (cliente e entregador), e a laranja é o RabbitMQ, que leva as mensagens entre os serviços: elas não mudam de cor.",
+   "timeFrom": "24h",
+   "gridPos": {
+    "x": 0,
+    "y": 34,
+    "w": 24,
+    "h": 16
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "tempo",
+      "uid": "tempo"
+     },
+     "refId": "A",
+     "queryType": "traceql",
+     "tableType": "spans",
+     "limit": 20,
+     "spss": 100,
+     "query": "{ trace:id = \"${traceid}\" } | select(resource.service.name, span:status)"
+    }
+   ],
+   "transformations": [
+    {
+     "id": "sortBy",
+     "options": {
+      "sort": [
+       {
+        "field": "status"
+       }
+      ]
+     }
+    },
+    {
+     "id": "groupBy",
+     "options": {
+      "fields": {
+       "service.name": {
+        "aggregations": [],
+        "operation": "groupby"
+       },
+       "status": {
+        "aggregations": [
+         "first"
+        ],
+        "operation": "aggregate"
+       }
+      }
+     }
+    },
+    {
+     "id": "rowsToFields",
+     "options": {
+      "mappings": [
+       {
+        "fieldName": "service.name",
+        "handlerKey": "field.name"
+       },
+       {
+        "fieldName": "status (first)",
+        "handlerKey": "field.value"
+       }
+      ]
+     }
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "error": {
+         "color": "#ff6b6b",
+         "text": "falhou aqui",
+         "index": 0
+        },
+        "ok": {
+         "color": "#69db7c",
+         "text": "passou",
+         "index": 1
+        },
+        "unset": {
+         "color": "#69db7c",
+         "text": "passou",
+         "index": 2
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "inlineEditing": false,
+    "showAdvancedTypes": false,
+    "panZoom": false,
+    "infinitePan": false,
+    "root": {
+     "type": "frame",
+     "name": "Element 1",
+     "background": {
+      "color": {
+       "fixed": "transparent"
+      }
+     },
+     "border": {
+      "color": {
+       "fixed": "transparent"
+      }
+     },
+     "constraint": {
+      "horizontal": "left",
+      "vertical": "top"
+     },
+     "placement": {
+      "top": 0,
+      "left": 0,
+      "width": 100,
+      "height": 100
+     },
+     "elements": [
+      {
+       "type": "rectangle",
+       "name": "cliente",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "📱 Cliente"
+        },
+        "color": {
+         "fixed": "#1f2933"
+        },
+        "size": 18,
+        "align": "center",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "fixed": "#a5d8ff"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "#495057"
+        },
+        "width": 2,
+        "radius": 14
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 3,
+        "right": 85,
+        "top": 30,
+        "bottom": 50
+       },
+       "connections": [
+        {
+         "source": {
+          "x": 1,
+          "y": 0
+         },
+         "target": {
+          "x": -1,
+          "y": 0
+         },
+         "targetName": "pedidos",
+         "color": {
+          "fixed": "#868e96"
+         },
+         "size": {
+          "fixed": 2,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        }
+       ]
+      },
+      {
+       "type": "rectangle",
+       "name": "pedidos",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "Pedidos (Java)"
+        },
+        "color": {
+         "fixed": "#1f2933"
+        },
+        "size": 18,
+        "align": "center",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "field": "pedidos",
+         "fixed": "#dee2e6"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "#495057"
+        },
+        "width": 2,
+        "radius": 14
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 22,
+        "right": 64,
+        "top": 30,
+        "bottom": 50
+       },
+       "connections": [
+        {
+         "source": {
+          "x": 1,
+          "y": 0
+         },
+         "target": {
+          "x": -1,
+          "y": 0
+         },
+         "targetName": "rabbitmq",
+         "color": {
+          "fixed": "#868e96"
+         },
+         "size": {
+          "fixed": 2,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        }
+       ]
+      },
+      {
+       "type": "rectangle",
+       "name": "rabbitmq",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "RabbitMQ"
+        },
+        "color": {
+         "fixed": "#1f2933"
+        },
+        "size": 15,
+        "align": "center",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "fixed": "#ffd8a8"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "#495057"
+        },
+        "width": 2,
+        "radius": 14
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 42,
+        "right": 52,
+        "top": 3,
+        "bottom": 23
+       },
+       "connections": [
+        {
+         "source": {
+          "x": 1,
+          "y": 0.73
+         },
+         "target": {
+          "x": -1,
+          "y": 0
+         },
+         "targetName": "estoque",
+         "color": {
+          "fixed": "#868e96"
+         },
+         "size": {
+          "fixed": 2,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        },
+        {
+         "source": {
+          "x": 1,
+          "y": 0
+         },
+         "target": {
+          "x": -1,
+          "y": 0
+         },
+         "targetName": "pagamento",
+         "color": {
+          "fixed": "#868e96"
+         },
+         "size": {
+          "fixed": 2,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        },
+        {
+         "source": {
+          "x": 1,
+          "y": -0.73
+         },
+         "target": {
+          "x": -1,
+          "y": 0
+         },
+         "targetName": "entregas",
+         "color": {
+          "fixed": "#868e96"
+         },
+         "size": {
+          "fixed": 2,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        }
+       ]
+      },
+      {
+       "type": "rectangle",
+       "name": "estoque",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "Estoque (Java)"
+        },
+        "color": {
+         "fixed": "#1f2933"
+        },
+        "size": 18,
+        "align": "center",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "field": "estoque",
+         "fixed": "#dee2e6"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "#495057"
+        },
+        "width": 2,
+        "radius": 14
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 56,
+        "right": 29,
+        "top": 3,
+        "bottom": 77
+       }
+      },
+      {
+       "type": "rectangle",
+       "name": "pagamento",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "Pagamento (TypeScript)"
+        },
+        "color": {
+         "fixed": "#1f2933"
+        },
+        "size": 18,
+        "align": "center",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "field": "pagamento",
+         "fixed": "#dee2e6"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "#495057"
+        },
+        "width": 2,
+        "radius": 14
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 56,
+        "right": 29,
+        "top": 30,
+        "bottom": 50
+       },
+       "connections": [
+        {
+         "source": {
+          "x": 1,
+          "y": 0
+         },
+         "target": {
+          "x": -1,
+          "y": 0
+         },
+         "targetName": "gateway-pagamento",
+         "color": {
+          "fixed": "#868e96"
+         },
+         "size": {
+          "fixed": 2,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        }
+       ]
+      },
+      {
+       "type": "rectangle",
+       "name": "entregas",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "Entregas (TypeScript)"
+        },
+        "color": {
+         "fixed": "#1f2933"
+        },
+        "size": 18,
+        "align": "center",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "field": "entregas",
+         "fixed": "#dee2e6"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "#495057"
+        },
+        "width": 2,
+        "radius": 14
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 56,
+        "right": 29,
+        "top": 57,
+        "bottom": 23
+       }
+      },
+      {
+       "type": "rectangle",
+       "name": "gateway-pagamento",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "Gateway de pagamento (externo)"
+        },
+        "color": {
+         "fixed": "#1f2933"
+        },
+        "size": 16,
+        "align": "center",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "field": "gateway-pagamento",
+         "fixed": "#dee2e6"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "#495057"
+        },
+        "width": 2,
+        "radius": 14
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 80,
+        "right": 5,
+        "top": 30,
+        "bottom": 50
+       }
+      },
+      {
+       "type": "rectangle",
+       "name": "entregador",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "🛵 Entregador (celular)"
+        },
+        "color": {
+         "fixed": "#1f2933"
+        },
+        "size": 18,
+        "align": "center",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "fixed": "#a5d8ff"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "#495057"
+        },
+        "width": 2,
+        "radius": 14
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 80,
+        "right": 5,
+        "top": 57,
+        "bottom": 23
+       },
+       "connections": [
+        {
+         "source": {
+          "x": -1,
+          "y": 0
+         },
+         "target": {
+          "x": 1,
+          "y": 0
+         },
+         "targetName": "entregas",
+         "color": {
+          "fixed": "#868e96"
+         },
+         "size": {
+          "fixed": 2,
+          "min": 1,
+          "max": 10
+         },
+         "path": "straight"
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "name": "r-rest",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "REST"
+        },
+        "color": {
+         "fixed": "#868e96"
+        },
+        "size": 14,
+        "align": "center",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 15,
+        "right": 78,
+        "top": 32.0,
+        "bottom": 62.0
+       }
+      },
+      {
+       "type": "text",
+       "name": "r-http",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "HTTP"
+        },
+        "color": {
+         "fixed": "#868e96"
+        },
+        "size": 14,
+        "align": "center",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 71,
+        "right": 20,
+        "top": 32.0,
+        "bottom": 62.0
+       }
+      },
+      {
+       "type": "text",
+       "name": "r-gps",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "GPS e Aceitar"
+        },
+        "color": {
+         "fixed": "#868e96"
+        },
+        "size": 12,
+        "align": "center",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 71,
+        "right": 20,
+        "top": 59.0,
+        "bottom": 35.0
+       }
+      },
+      {
+       "type": "text",
+       "name": "r-msg",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "mensagens"
+        },
+        "color": {
+         "fixed": "#868e96"
+        },
+        "size": 12,
+        "align": "center",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 35.5,
+        "right": 57.5,
+        "top": 32.0,
+        "bottom": 62.0
+       }
+      },
+      {
+       "type": "rectangle",
+       "name": "cor-verde",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": ""
+        },
+        "color": {
+         "fixed": "#1f2933"
+        },
+        "size": 18,
+        "align": "center",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "fixed": "#69db7c"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "#868e96"
+        },
+        "width": 1,
+        "radius": 4
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 3,
+        "right": 95.6,
+        "top": 85.5,
+        "bottom": 10.5
+       }
+      },
+      {
+       "type": "text",
+       "name": "txt-verde",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "passou"
+        },
+        "color": {
+         "fixed": "#ced4da"
+        },
+        "size": 14,
+        "align": "left",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 4.8,
+        "right": 88.2,
+        "top": 84.5,
+        "bottom": 9.5
+       }
+      },
+      {
+       "type": "rectangle",
+       "name": "cor-vermelho",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": ""
+        },
+        "color": {
+         "fixed": "#1f2933"
+        },
+        "size": 18,
+        "align": "center",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "fixed": "#ff6b6b"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "#868e96"
+        },
+        "width": 1,
+        "radius": 4
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 11,
+        "right": 87.6,
+        "top": 85.5,
+        "bottom": 10.5
+       }
+      },
+      {
+       "type": "text",
+       "name": "txt-vermelho",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "registrou o erro"
+        },
+        "color": {
+         "fixed": "#ced4da"
+        },
+        "size": 14,
+        "align": "left",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 12.8,
+        "right": 75.2,
+        "top": 84.5,
+        "bottom": 9.5
+       }
+      },
+      {
+       "type": "rectangle",
+       "name": "cor-cinza",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": ""
+        },
+        "color": {
+         "fixed": "#1f2933"
+        },
+        "size": 18,
+        "align": "center",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "fixed": "#dee2e6"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "#868e96"
+        },
+        "width": 1,
+        "radius": 4
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 25,
+        "right": 73.6,
+        "top": 85.5,
+        "bottom": 10.5
+       }
+      },
+      {
+       "type": "text",
+       "name": "txt-cinza",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "não chegou aqui"
+        },
+        "color": {
+         "fixed": "#ced4da"
+        },
+        "size": 14,
+        "align": "left",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 26.8,
+        "right": 61.2,
+        "top": 84.5,
+        "bottom": 9.5
+       }
+      },
+      {
+       "type": "rectangle",
+       "name": "cor-azul",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": ""
+        },
+        "color": {
+         "fixed": "#1f2933"
+        },
+        "size": 18,
+        "align": "center",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "fixed": "#a5d8ff"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "#868e96"
+        },
+        "width": 1,
+        "radius": 4
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 39,
+        "right": 59.6,
+        "top": 85.5,
+        "bottom": 10.5
+       }
+      },
+      {
+       "type": "text",
+       "name": "txt-azul",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "quem usa, pelo celular"
+        },
+        "color": {
+         "fixed": "#ced4da"
+        },
+        "size": 14,
+        "align": "left",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 40.8,
+        "right": 44.2,
+        "top": 84.5,
+        "bottom": 9.5
+       }
+      },
+      {
+       "type": "rectangle",
+       "name": "cor-laranja",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": ""
+        },
+        "color": {
+         "fixed": "#1f2933"
+        },
+        "size": 18,
+        "align": "center",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "fixed": "#ffd8a8"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "#868e96"
+        },
+        "width": 1,
+        "radius": 4
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 56,
+        "right": 42.6,
+        "top": 85.5,
+        "bottom": 10.5
+       }
+      },
+      {
+       "type": "text",
+       "name": "txt-laranja",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "RabbitMQ (mensagens entre os serviços)"
+        },
+        "color": {
+         "fixed": "#ced4da"
+        },
+        "size": 14,
+        "align": "left",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 57.8,
+        "right": 12.2,
+        "top": 84.5,
+        "bottom": 9.5
+       }
+      },
+      {
+       "type": "text",
+       "name": "legenda-2",
+       "config": {
+        "text": {
+         "mode": "fixed",
+         "fixed": "A falha nasce em um serviço e volta pelo caminho: a faixa acima diz onde começou  ·  setas do RabbitMQ = mensagens, as outras = chamadas HTTP  ·  escolha um pedido na tabela de cima para ver o dele"
+        },
+        "color": {
+         "fixed": "#adb5bd"
+        },
+        "size": 13,
+        "align": "left",
+        "valign": "middle"
+       },
+       "background": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "border": {
+        "color": {
+         "fixed": "transparent"
+        }
+       },
+       "constraint": {
+        "horizontal": "scale",
+        "vertical": "scale"
+       },
+       "placement": {
+        "left": 3,
+        "right": 3,
+        "top": 91,
+        "bottom": 2
+       }
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": 16,
+   "type": "state-timeline",
+   "title": "RabbitMQ: no ar ou fora",
+   "description": "Verde = o Prometheus conseguiu falar com o RabbitMQ; vermelho = não conseguiu (ele está parado). O teste F6 desliga o RabbitMQ por 30 s: a faixa fica vermelha nesse tempo e o gráfico \"Esperando envio (outbox)\" sobe.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 14,
+    "w": 24,
+    "h": 3
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "refId": "A",
+     "expr": "max(up{job=\"rabbitmq\"})",
+     "legendFormat": "RabbitMQ",
+     "range": true,
+     "instant": false
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "green"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "FORA",
+         "color": "red",
+         "index": 0
+        },
+        "1": {
+         "text": "no ar",
+         "color": "green",
+         "index": 1
+        }
+       }
+      }
+     ],
+     "custom": {
+      "fillOpacity": 85,
+      "lineWidth": 0
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "mergeValues": true,
+    "showValue": "auto",
+    "alignValue": "center",
+    "rowHeight": 0.9,
+    "legend": {
+     "showLegend": false
+    },
+    "tooltip": {
+     "mode": "single"
+    }
+   }
+  },
+  {
+   "id": 100,
+   "type": "row",
+   "title": "F1 · Compensação: o pagamento é recusado e o sistema desfaz tudo",
+   "collapsed": true,
+   "gridPos": {
+    "x": 0,
+    "y": 50,
+    "w": 24,
+    "h": 1
+   },
+   "panels": [
+    {
+     "id": 111,
+     "type": "text",
+     "title": "",
+     "gridPos": {
+      "x": 0,
+      "y": 51,
+      "w": 24,
+      "h": 4
+     },
+     "options": {
+      "mode": "markdown",
+      "content": "**O que o teste faz:** o gateway (a operadora simulada) passa a recusar 100% das cobranças. **Esperado:** o pedido é cancelado e a unidade volta ao estoque. **Veja aqui:** os pagamentos recusados, os pedidos cancelados e o registro do pagamento. Em cima, clique no pedido \"Recusado\" para ver o caminho."
+     }
+    },
+    {
+     "id": 112,
+     "type": "stat",
+     "title": "Recusados",
+     "description": "Pagamentos recusados: quantas cobranças o gateway recusou no período escolhido.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "refId": "A",
+       "expr": "(sum(delivery_pagamentos_total{resultado=\"recusado\"}) or vector(0)) - (sum(delivery_pagamentos_total{resultado=\"recusado\"} offset $__range) or vector(0))",
+       "instant": true,
+       "range": false
+      }
+     ],
+     "gridPos": {
+      "x": 0,
+      "y": 55,
+      "w": 5,
+      "h": 6
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "decimals": 0,
+       "noValue": "0",
+       "color": {
+        "mode": "fixed",
+        "fixedColor": "red"
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "red",
+          "value": null
+         }
+        ]
+       }
+      },
+      "overrides": []
+     },
+     "options": {
+      "colorMode": "background",
+      "graphMode": "none",
+      "textMode": "value",
+      "justifyMode": "center",
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      }
+     }
+    },
+    {
+     "id": 113,
+     "type": "stat",
+     "title": "Cancelados",
+     "description": "Pedidos cancelados: pedidos que o sistema cancelou no período (a unidade volta ao estoque).",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "refId": "A",
+       "expr": "(sum(delivery_pedidos_transicoes_total{status=\"CANCELADO\"}) or vector(0)) - (sum(delivery_pedidos_transicoes_total{status=\"CANCELADO\"} offset $__range) or vector(0))",
+       "instant": true,
+       "range": false
+      }
+     ],
+     "gridPos": {
+      "x": 5,
+      "y": 55,
+      "w": 5,
+      "h": 6
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "decimals": 0,
+       "noValue": "0",
+       "color": {
+        "mode": "fixed",
+        "fixedColor": "orange"
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "orange",
+          "value": null
+         }
+        ]
+       }
+      },
+      "overrides": []
+     },
+     "options": {
+      "colorMode": "background",
+      "graphMode": "none",
+      "textMode": "value",
+      "justifyMode": "center",
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      }
+     }
+    },
+    {
+     "id": 114,
+     "type": "logs",
+     "title": "O que o pagamento registrou",
+     "description": "Uma linha por cobrança que o gateway recusou.",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "gridPos": {
+      "x": 10,
+      "y": 55,
+      "w": 14,
+      "h": 6
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "refId": "A",
+       "queryType": "range",
+       "maxLines": 30,
+       "expr": "{service_name=\"pagamento\"} |= \"gateway falhou; pagamento recusado\""
+      }
+     ],
+     "options": {
+      "showTime": true,
+      "wrapLogMessage": true,
+      "sortOrder": "Descending",
+      "enableLogDetails": true,
+      "dedupStrategy": "none",
+      "prettifyLogMessage": false
+     }
+    }
+   ]
+  },
+  {
+   "id": 101,
+   "type": "row",
+   "title": "F2 · Serviço morre: uma cópia do pagamento cai no meio e a outra refaz",
+   "collapsed": true,
+   "gridPos": {
+    "x": 0,
+    "y": 51,
+    "w": 24,
+    "h": 1
+   },
+   "panels": [
+    {
+     "id": 115,
+     "type": "text",
+     "title": "",
+     "gridPos": {
+      "x": 0,
+      "y": 52,
+      "w": 24,
+      "h": 4
+     },
+     "options": {
+      "mode": "markdown",
+      "content": "**O que o teste faz:** com o gateway lento, mata a cópia do pagamento que pegou a mensagem. **Esperado:** a outra cópia recebe a mesma mensagem e chama o gateway com a mesma chave: o gateway reconhece a chave e cobra uma vez só. **Veja aqui:** quantas cobranças repetidas o gateway reconheceu e o registro dele. Em cima, \"Pagamentos por cópia\" mostra uma cópia parando e a outra assumindo."
+     }
+    },
+    {
+     "id": 116,
+     "type": "stat",
+     "title": "Refeitos",
+     "description": "Cobranças repetidas: vezes que o gateway recebeu a mesma chave de novo (a primeira cópia morreu e a segunda refez) e não cobrou de novo.",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "refId": "A",
+       "expr": "sum(count_over_time({service_name=\"gateway-pagamento\"} |= \"cobrança repetida\" [$__range])) or vector(0)",
+       "queryType": "instant"
+      }
+     ],
+     "gridPos": {
+      "x": 0,
+      "y": 56,
+      "w": 5,
+      "h": 6
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "decimals": 0,
+       "noValue": "0",
+       "color": {
+        "mode": "fixed",
+        "fixedColor": "purple"
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "purple",
+          "value": null
+         }
+        ]
+       }
+      },
+      "overrides": []
+     },
+     "options": {
+      "colorMode": "background",
+      "graphMode": "none",
+      "textMode": "value",
+      "justifyMode": "center",
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      }
+     }
+    },
+    {
+     "id": 117,
+     "type": "logs",
+     "title": "Cobrança repetida: o gateway reconhece a chave e não cobra de novo",
+     "description": "O gateway registra o pedido e quantas vezes a mesma chave chegou (requisicoes=2): duas chamadas, uma cobrança.",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "gridPos": {
+      "x": 5,
+      "y": 56,
+      "w": 19,
+      "h": 6
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "refId": "A",
+       "queryType": "range",
+       "maxLines": 30,
+       "expr": "{service_name=\"gateway-pagamento\"} |= \"cobrança repetida\""
+      }
+     ],
+     "options": {
+      "showTime": true,
+      "wrapLogMessage": true,
+      "sortOrder": "Descending",
+      "enableLogDetails": true,
+      "dedupStrategy": "none",
+      "prettifyLogMessage": false
+     }
+    }
+   ]
+  },
+  {
+   "id": 102,
+   "type": "row",
+   "title": "F3 · Mensagem duplicada: a mesma mensagem chega 5 vezes e vale uma só",
+   "collapsed": true,
+   "gridPos": {
+    "x": 0,
+    "y": 52,
+    "w": 24,
+    "h": 1
+   },
+   "panels": [
+    {
+     "id": 118,
+     "type": "text",
+     "title": "",
+     "gridPos": {
+      "x": 0,
+      "y": 53,
+      "w": 24,
+      "h": 4
+     },
+     "options": {
+      "mode": "markdown",
+      "content": "**O que o teste faz:** publica a mesma mensagem (mesmo messageId) 5 vezes no RabbitMQ. **Esperado:** 1 reserva e 4 descartadas. **Veja aqui:** o número de duplicadas descartadas e o registro, com o mesmo messageId. Esse teste usa um pedido que não existe: ele não aparece nas tabelas."
+     }
+    },
+    {
+     "id": 119,
+     "type": "stat",
+     "title": "Duplicadas",
+     "description": "Mensagens do estoque que chegaram repetidas e foram descartadas sem repetir o efeito, no período escolhido.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "refId": "A",
+       "expr": "(sum(delivery_mensagens_total{service_name=\"estoque\",resultado=\"duplicada\"}) or vector(0)) - (sum(delivery_mensagens_total{service_name=\"estoque\",resultado=\"duplicada\"} offset $__range) or vector(0))",
+       "instant": true,
+       "range": false
+      }
+     ],
+     "gridPos": {
+      "x": 0,
+      "y": 57,
+      "w": 5,
+      "h": 6
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "decimals": 0,
+       "noValue": "0",
+       "color": {
+        "mode": "fixed",
+        "fixedColor": "purple"
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "purple",
+          "value": null
+         }
+        ]
+       }
+      },
+      "overrides": []
+     },
+     "options": {
+      "colorMode": "background",
+      "graphMode": "none",
+      "textMode": "value",
+      "justifyMode": "center",
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      }
+     }
+    },
+    {
+     "id": 120,
+     "type": "logs",
+     "title": "Mensagens repetidas descartadas (o mesmo messageId chegou mais de uma vez)",
+     "description": "Cada linha é uma mensagem repetida descartada pela caixa de entrada. Clique numa linha para ver o messageId.",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "gridPos": {
+      "x": 5,
+      "y": 57,
+      "w": 19,
+      "h": 6
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "refId": "A",
+       "queryType": "range",
+       "maxLines": 30,
+       "expr": "{service_name=\"estoque\"} |= \"duplicada descartada\""
+      }
+     ],
+     "options": {
+      "showTime": true,
+      "wrapLogMessage": true,
+      "sortOrder": "Descending",
+      "enableLogDetails": true,
+      "dedupStrategy": "none",
+      "prettifyLogMessage": false
+     }
+    }
+   ]
+  },
+  {
+   "id": 103,
+   "type": "row",
+   "title": "F4 · Mensagem venenosa: a mensagem inválida vai para a quarentena (DLQ)",
+   "collapsed": true,
+   "gridPos": {
+    "x": 0,
+    "y": 53,
+    "w": 24,
+    "h": 1
+   },
+   "panels": [
+    {
+     "id": 121,
+     "type": "text",
+     "title": "",
+     "gridPos": {
+      "x": 0,
+      "y": 54,
+      "w": 24,
+      "h": 4
+     },
+     "options": {
+      "mode": "markdown",
+      "content": "**O que o teste faz:** publica uma mensagem inválida (pedidoId que não é número) junto com 3 pedidos normais. **Esperado:** 3 tentativas e a mensagem vai para a quarentena (DLQ); os pedidos seguem. **Veja aqui:** a mensagem na quarentena, as tentativas com erro e o registro do estoque. Ela fica na DLQ até o próximo F4 ou ./demo.sh limpar."
+     }
+    },
+    {
+     "id": 122,
+     "type": "stat",
+     "title": "Na DLQ",
+     "description": "Na quarentena (DLQ): mensagens paradas nas filas de quarentena agora.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "refId": "A",
+       "expr": "sum(rabbitmq_queue_messages_ready{queue=~\".*dlq\"})",
+       "instant": true,
+       "range": false
+      }
+     ],
+     "gridPos": {
+      "x": 0,
+      "y": 58,
+      "w": 5,
+      "h": 6
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "decimals": 0,
+       "noValue": "0",
+       "color": {
+        "mode": "fixed",
+        "fixedColor": "red"
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "red",
+          "value": null
+         }
+        ]
+       }
+      },
+      "overrides": []
+     },
+     "options": {
+      "colorMode": "background",
+      "graphMode": "none",
+      "textMode": "value",
+      "justifyMode": "center",
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      }
+     }
+    },
+    {
+     "id": 123,
+     "type": "stat",
+     "title": "Erros",
+     "description": "Tentativas com erro: vezes que uma mensagem falhou no período escolhido (a inválida falha 3 vezes).",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "refId": "A",
+       "expr": "(sum(delivery_mensagens_total{resultado=\"erro\"}) or vector(0)) - (sum(delivery_mensagens_total{resultado=\"erro\"} offset $__range) or vector(0))",
+       "instant": true,
+       "range": false
+      }
+     ],
+     "gridPos": {
+      "x": 5,
+      "y": 58,
+      "w": 5,
+      "h": 6
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "decimals": 0,
+       "noValue": "0",
+       "color": {
+        "mode": "fixed",
+        "fixedColor": "orange"
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "orange",
+          "value": null
+         }
+        ]
+       }
+      },
+      "overrides": []
+     },
+     "options": {
+      "colorMode": "background",
+      "graphMode": "none",
+      "textMode": "value",
+      "justifyMode": "center",
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      }
+     }
+    },
+    {
+     "id": 124,
+     "type": "logs",
+     "title": "O que o estoque registrou de cada tentativa",
+     "description": "Uma linha por tentativa com erro: a mensagem volta para a fila até o limite e vai para a DLQ.",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "gridPos": {
+      "x": 10,
+      "y": 58,
+      "w": 14,
+      "h": 6
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "refId": "A",
+       "queryType": "range",
+       "maxLines": 30,
+       "expr": "{service_name=\"estoque\"} |= \"erro na mensagem estoque.reservar\""
+      }
+     ],
+     "options": {
+      "showTime": true,
+      "wrapLogMessage": true,
+      "sortOrder": "Descending",
+      "enableLogDetails": true,
+      "dedupStrategy": "none",
+      "prettifyLogMessage": false
+     }
+    }
+   ]
+  },
+  {
+   "id": 104,
+   "type": "row",
+   "title": "F5 · Corrida pelo estoque: 100 pedidos com cupom disputam 10 itens",
+   "collapsed": true,
+   "gridPos": {
+    "x": 0,
+    "y": 54,
+    "w": 24,
+    "h": 1
+   },
+   "panels": [
+    {
+     "id": 125,
+     "type": "text",
+     "title": "",
+     "gridPos": {
+      "x": 0,
+      "y": 55,
+      "w": 24,
+      "h": 4
+     },
+     "options": {
+      "mode": "markdown",
+      "content": "**O que o teste faz:** 100 clientes pedem ao mesmo tempo com o cupom, mas só existem 10 itens com cupom (os outros 20 itens do estoque não entram na disputa). **Esperado:** exatamente 10 confirmados e 90 esgotados, e os itens com cupom nunca ficam negativos. **Veja aqui:** os dois números e os itens com cupom restantes ao longo do tempo (chegam a 0, nunca abaixo). O teste repõe os itens ao terminar."
+     }
+    },
+    {
+     "id": 126,
+     "type": "stat",
+     "title": "Confirmados",
+     "description": "Pedidos que reservaram a unidade e pagaram, no período escolhido.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "refId": "A",
+       "expr": "(sum(delivery_pedidos_transicoes_total{status=\"CONFIRMADO\"}) or vector(0)) - (sum(delivery_pedidos_transicoes_total{status=\"CONFIRMADO\"} offset $__range) or vector(0))",
+       "instant": true,
+       "range": false
+      }
+     ],
+     "gridPos": {
+      "x": 0,
+      "y": 59,
+      "w": 6,
+      "h": 6
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "decimals": 0,
+       "noValue": "0",
+       "color": {
+        "mode": "fixed",
+        "fixedColor": "green"
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       }
+      },
+      "overrides": []
+     },
+     "options": {
+      "colorMode": "background",
+      "graphMode": "none",
+      "textMode": "value",
+      "justifyMode": "center",
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      }
+     }
+    },
+    {
+     "id": 127,
+     "type": "stat",
+     "title": "Esgotados",
+     "description": "Pedidos que chegaram depois que acabaram os itens com cupom, no período escolhido.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "refId": "A",
+       "expr": "(sum(delivery_pedidos_transicoes_total{status=\"ESGOTADO\"}) or vector(0)) - (sum(delivery_pedidos_transicoes_total{status=\"ESGOTADO\"} offset $__range) or vector(0))",
+       "instant": true,
+       "range": false
+      }
+     ],
+     "gridPos": {
+      "x": 6,
+      "y": 59,
+      "w": 6,
+      "h": 6
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "decimals": 0,
+       "noValue": "0",
+       "color": {
+        "mode": "fixed",
+        "fixedColor": "orange"
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "orange",
+          "value": null
+         }
+        ]
+       }
+      },
+      "overrides": []
+     },
+     "options": {
+      "colorMode": "background",
+      "graphMode": "none",
+      "textMode": "value",
+      "justifyMode": "center",
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      }
+     }
+    },
+    {
+     "id": 128,
+     "type": "timeseries",
+     "title": "Itens com cupom restantes ao longo do tempo (nunca abaixo de 0)",
+     "description": "Os itens com cupom caem até 0 e param: a reserva é um UPDATE ... WHERE disponivel > 0, então nunca fica negativo.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "x": 12,
+      "y": 59,
+      "w": 12,
+      "h": 6
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "refId": "A",
+       "expr": "max(delivery_estoque_unidades{estado=\"disponivel\",tipo=\"cupom\"})",
+       "legendFormat": "itens com cupom livres",
+       "range": true,
+       "instant": false
+      }
+     ],
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "decimals": 0,
+       "min": 0,
+       "custom": {
+        "drawStyle": "line",
+        "lineWidth": 2,
+        "fillOpacity": 25,
+        "showPoints": "never",
+        "lineInterpolation": "stepAfter",
+        "axisSoftMax": 10
+       }
+      },
+      "overrides": []
+     },
+     "options": {
+      "legend": {
+       "displayMode": "list",
+       "placement": "bottom",
+       "showLegend": false
+      },
+      "tooltip": {
+       "mode": "single"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 105,
+   "type": "row",
+   "title": "F6 · RabbitMQ fora do ar: as mensagens esperam e nada se perde",
+   "collapsed": true,
+   "gridPos": {
+    "x": 0,
+    "y": 55,
+    "w": 24,
+    "h": 1
+   },
+   "panels": [
+    {
+     "id": 129,
+     "type": "text",
+     "title": "",
+     "gridPos": {
+      "x": 0,
+      "y": 56,
+      "w": 24,
+      "h": 4
+     },
+     "options": {
+      "mode": "markdown",
+      "content": "**O que o teste faz:** com pedidos chegando, para o RabbitMQ por 30 s e liga de novo. **Esperado:** a API continua aceitando, as mensagens esperam na outbox e, quando ele volta, os serviços reconectam sozinhos. **Veja aqui:** o pico da outbox e o registro de cada serviço perdendo e retomando a conexão. A faixa \"RabbitMQ\" fica logo abaixo dos gráficos."
+     }
+    },
+    {
+     "id": 130,
+     "type": "stat",
+     "title": "Pico outbox",
+     "description": "Pico da outbox: maior número de mensagens esperando para ser enviadas no período escolhido.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "refId": "A",
+       "expr": "max_over_time(sum(delivery_outbox_pendentes)[$__range:15s])",
+       "instant": true,
+       "range": false
+      }
+     ],
+     "gridPos": {
+      "x": 0,
+      "y": 60,
+      "w": 5,
+      "h": 6
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "decimals": 0,
+       "noValue": "0",
+       "color": {
+        "mode": "fixed",
+        "fixedColor": "orange"
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "orange",
+          "value": null
+         }
+        ]
+       }
+      },
+      "overrides": []
+     },
+     "options": {
+      "colorMode": "background",
+      "graphMode": "none",
+      "textMode": "value",
+      "justifyMode": "center",
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      }
+     }
+    },
+    {
+     "id": 131,
+     "type": "logs",
+     "title": "RabbitMQ caiu e voltou: o que os serviços registraram",
+     "description": "Cada serviço avisa que a mensagem espera na outbox, que perdeu a conexão com o RabbitMQ e que ela voltou. Eles reconectam sozinhos, sem reiniciar.",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "gridPos": {
+      "x": 5,
+      "y": 60,
+      "w": 19,
+      "h": 6
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "refId": "A",
+       "queryType": "range",
+       "maxLines": 30,
+       "expr": "{service_name=~\".+\"} |~ \"outbox: não consegui publicar|desconectado do RabbitMQ|conectado ao RabbitMQ|connection driver error\""
+      }
+     ],
+     "options": {
+      "showTime": true,
+      "wrapLogMessage": true,
+      "sortOrder": "Descending",
+      "enableLogDetails": true,
+      "dedupStrategy": "none",
+      "prettifyLogMessage": false
+     }
+    }
+   ]
+  },
+  {
+   "id": 106,
+   "type": "row",
+   "title": "F6b · Nuvem (S3) fora do ar: a entrega termina e a rota espera",
+   "collapsed": true,
+   "gridPos": {
+    "x": 0,
+    "y": 56,
+    "w": 24,
+    "h": 1
+   },
+   "panels": [
+    {
+     "id": 132,
+     "type": "text",
+     "title": "",
+     "gridPos": {
+      "x": 0,
+      "y": 57,
+      "w": 24,
+      "h": 4
+     },
+     "options": {
+      "mode": "markdown",
+      "content": "**O que o teste faz:** para o MiniStack (a nuvem: S3 e Secrets Manager) antes de uma entrega. **Esperado:** o pedido é entregue normalmente; a rota fica pendente e sai para o S3 quando ele volta. **Veja aqui:** as tentativas com a nuvem fora, as rotas exportadas e o registro. O arquivo abre em http://localhost:4566/delivery-rotas/rotas/pedido-N.geojson."
+     }
+    },
+    {
+     "id": 133,
+     "type": "stat",
+     "title": "Pendentes",
+     "description": "Tentativas com a nuvem fora: vezes que o serviço de entregas tentou exportar a rota e o S3 não respondeu.",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "refId": "A",
+       "expr": "sum(count_over_time({service_name=\"entregas\"} |= \"exportação da rota pendente\" [$__range])) or vector(0)",
+       "queryType": "instant"
+      }
+     ],
+     "gridPos": {
+      "x": 0,
+      "y": 61,
+      "w": 5,
+      "h": 6
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "decimals": 0,
+       "noValue": "0",
+       "color": {
+        "mode": "fixed",
+        "fixedColor": "red"
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "red",
+          "value": null
+         }
+        ]
+       }
+      },
+      "overrides": []
+     },
+     "options": {
+      "colorMode": "background",
+      "graphMode": "none",
+      "textMode": "value",
+      "justifyMode": "center",
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      }
+     }
+    },
+    {
+     "id": 134,
+     "type": "stat",
+     "title": "Exportadas",
+     "description": "Rotas exportadas: rotas que chegaram ao S3 no período escolhido.",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "refId": "A",
+       "expr": "sum(count_over_time({service_name=\"entregas\"} |= \"rota exportada para o S3\" [$__range])) or vector(0)",
+       "queryType": "instant"
+      }
+     ],
+     "gridPos": {
+      "x": 5,
+      "y": 61,
+      "w": 5,
+      "h": 6
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "decimals": 0,
+       "noValue": "0",
+       "color": {
+        "mode": "fixed",
+        "fixedColor": "green"
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "green",
+          "value": null
+         }
+        ]
+       }
+      },
+      "overrides": []
+     },
+     "options": {
+      "colorMode": "background",
+      "graphMode": "none",
+      "textMode": "value",
+      "justifyMode": "center",
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      }
+     }
+    },
+    {
+     "id": 135,
+     "type": "logs",
+     "title": "Nuvem (S3) fora: a rota fica pendente e sai quando ele volta",
+     "description": "\"exportação da rota pendente\" enquanto o MiniStack está fora; \"rota exportada para o S3\" quando ele volta. A entrega termina normalmente.",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "gridPos": {
+      "x": 10,
+      "y": 61,
+      "w": 14,
+      "h": 6
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "refId": "A",
+       "queryType": "range",
+       "maxLines": 30,
+       "expr": "{service_name=\"entregas\"} |~ \"exportação da rota pendente|rota exportada para o S3\""
+      }
+     ],
+     "options": {
+      "showTime": true,
+      "wrapLogMessage": true,
+      "sortOrder": "Descending",
+      "enableLogDetails": true,
+      "dedupStrategy": "none",
+      "prettifyLogMessage": false
+     }
+    }
+   ]
+  },
+  {
+   "id": 107,
+   "type": "row",
+   "title": "F7 · Resposta tardia: o pagamento demora mais que o prazo",
+   "collapsed": true,
+   "gridPos": {
+    "x": 0,
+    "y": 57,
+    "w": 24,
+    "h": 1
+   },
+   "panels": [
+    {
+     "id": 136,
+     "type": "text",
+     "title": "",
+     "gridPos": {
+      "x": 0,
+      "y": 58,
+      "w": 24,
+      "h": 4
+     },
+     "options": {
+      "mode": "markdown",
+      "content": "**O que o teste faz:** o gateway demora 20 s e o prazo do pagamento é 15 s. **Esperado:** o pedido é cancelado no prazo e a unidade volta; quando a aprovação chega atrasada, ela é estornada. **Veja aqui:** os cancelamentos por prazo, os estornos e o registro dos dois serviços. Em cima, clique no pedido \"Estornado\"."
+     }
+    },
+    {
+     "id": 137,
+     "type": "stat",
+     "title": "Por prazo",
+     "description": "Cancelados por prazo: pedidos cancelados porque o pagamento não respondeu a tempo.",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "refId": "A",
+       "expr": "sum(count_over_time({service_name=\"pedidos\"} |= \"prazo de pagamento vencido\" [$__range])) or vector(0)",
+       "queryType": "instant"
+      }
+     ],
+     "gridPos": {
+      "x": 0,
+      "y": 62,
+      "w": 5,
+      "h": 6
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "decimals": 0,
+       "noValue": "0",
+       "color": {
+        "mode": "fixed",
+        "fixedColor": "orange"
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "orange",
+          "value": null
+         }
+        ]
+       }
+      },
+      "overrides": []
+     },
+     "options": {
+      "colorMode": "background",
+      "graphMode": "none",
+      "textMode": "value",
+      "justifyMode": "center",
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      }
+     }
+    },
+    {
+     "id": 138,
+     "type": "stat",
+     "title": "Estornados",
+     "description": "Pagamentos que chegaram atrasados e foram devolvidos, no período escolhido.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "refId": "A",
+       "expr": "(sum(delivery_pagamentos_total{resultado=\"estornado\"}) or vector(0)) - (sum(delivery_pagamentos_total{resultado=\"estornado\"} offset $__range) or vector(0))",
+       "instant": true,
+       "range": false
+      }
+     ],
+     "gridPos": {
+      "x": 5,
+      "y": 62,
+      "w": 5,
+      "h": 6
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "decimals": 0,
+       "noValue": "0",
+       "color": {
+        "mode": "fixed",
+        "fixedColor": "purple"
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "purple",
+          "value": null
+         }
+        ]
+       }
+      },
+      "overrides": []
+     },
+     "options": {
+      "colorMode": "background",
+      "graphMode": "none",
+      "textMode": "value",
+      "justifyMode": "center",
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      }
+     }
+    },
+    {
+     "id": 139,
+     "type": "logs",
+     "title": "Prazo vencido e estorno",
+     "description": "Cada pedido cancelado por prazo e cada pagamento estornado.",
+     "datasource": {
+      "type": "loki",
+      "uid": "loki"
+     },
+     "gridPos": {
+      "x": 10,
+      "y": 62,
+      "w": 14,
+      "h": 6
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "loki",
+        "uid": "loki"
+       },
+       "refId": "A",
+       "queryType": "range",
+       "maxLines": 30,
+       "expr": "{service_name=~\"pedidos|pagamento\"} |~ \"prazo de pagamento vencido|cobrança vencida|pagamento estornado\""
+      }
+     ],
+     "options": {
+      "showTime": true,
+      "wrapLogMessage": true,
+      "sortOrder": "Descending",
+      "enableLogDetails": true,
+      "dedupStrategy": "none",
+      "prettifyLogMessage": false
+     }
+    }
+   ]
+  },
+  {
+   "id": 108,
+   "type": "row",
+   "title": "F8 · Escala: 3 cópias do pagamento dividem a carga",
+   "collapsed": true,
+   "gridPos": {
+    "x": 0,
+    "y": 58,
+    "w": 24,
+    "h": 1
+   },
+   "panels": [
+    {
+     "id": 140,
+     "type": "text",
+     "title": "",
+     "gridPos": {
+      "x": 0,
+      "y": 59,
+      "w": 24,
+      "h": 4
+     },
+     "options": {
+      "mode": "markdown",
+      "content": "**O que o teste faz:** sobe 3 cópias do pagamento e manda 120 pedidos por minuto. **Esperado:** cada mensagem vai para uma cópia só, então a carga se divide, sem pagamento duplicado. **Veja aqui:** quantos pedidos cada cópia processou e quantas cópias trabalharam. O gráfico \"Pagamentos por cópia\" mostra o mesmo ao longo do tempo."
+     }
+    },
+    {
+     "id": 141,
+     "type": "stat",
+     "title": "Cópias",
+     "description": "Cópias que trabalharam: quantas cópias do pagamento processaram pedidos no período escolhido.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "refId": "A",
+       "expr": "count(sum by (service_instance_id) (increase(delivery_mensagens_total{service_name=\"pagamento\",resultado=\"processada\",type=\"pagamento.cobrar\"}[$__range])) > 0)",
+       "instant": true,
+       "range": false
+      }
+     ],
+     "gridPos": {
+      "x": 0,
+      "y": 63,
+      "w": 5,
+      "h": 6
+     },
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "decimals": 0,
+       "noValue": "0",
+       "color": {
+        "mode": "fixed",
+        "fixedColor": "blue"
+       },
+       "thresholds": {
+        "mode": "absolute",
+        "steps": [
+         {
+          "color": "blue",
+          "value": null
+         }
+        ]
+       }
+      },
+      "overrides": []
+     },
+     "options": {
+      "colorMode": "background",
+      "graphMode": "none",
+      "textMode": "value",
+      "justifyMode": "center",
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      }
+     }
+    },
+    {
+     "id": 142,
+     "type": "bargauge",
+     "title": "Pedidos que cada cópia processou",
+     "description": "Uma barra por cópia do pagamento: a carga se divide entre elas.",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "gridPos": {
+      "x": 5,
+      "y": 63,
+      "w": 19,
+      "h": 6
+     },
+     "targets": [
+      {
+       "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+       },
+       "refId": "A",
+       "expr": "sum by (service_instance_id) (increase(delivery_mensagens_total{service_name=\"pagamento\",resultado=\"processada\",type=\"pagamento.cobrar\"}[$__range]))",
+       "legendFormat": "cópia {{service_instance_id}}",
+       "instant": true,
+       "range": false
+      }
+     ],
+     "fieldConfig": {
+      "defaults": {
+       "unit": "short",
+       "decimals": 0,
+       "min": 0,
+       "noValue": "0",
+       "color": {
+        "mode": "palette-classic"
+       }
+      },
+      "overrides": []
+     },
+     "options": {
+      "orientation": "horizontal",
+      "displayMode": "gradient",
+      "showUnfilled": true,
+      "valueMode": "color",
+      "namePlacement": "left",
+      "reduceOptions": {
+       "calcs": [
+        "lastNotNull"
+       ],
+       "fields": "",
+       "values": false
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "templating": {
+  "list": [
+   {
+    "name": "traceid",
+    "type": "textbox",
+    "label": "Trace do pedido",
+    "hide": 2,
+    "query": "0",
+    "current": {
+     "text": "0",
+     "value": "0"
+    },
+    "options": [
+     {
+      "selected": true,
+      "text": "0",
+      "value": "0"
+     }
+    ]
+   }
+  ]
+ },
+ "annotations": {
+  "list": []
+ },
+ "links": []
+}
