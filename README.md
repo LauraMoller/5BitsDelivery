@@ -193,8 +193,10 @@ demo.sh           atalhos: subir, link, reset, limpar, teste, falha, testes, est
 
 ## Equipe
 
-| Integrante | Responsável por |
-|---|---|
-| | |
-| | |
-| | |
+| Integrante | 
+|---|
+| Yuri Ricardo Pacher Rabelo | 
+| Laura Soares Möller | 
+| João Paulo de Lima | 
+| Ana Carolina Fanderuff Mellek |
+| Tiago Segatti |
